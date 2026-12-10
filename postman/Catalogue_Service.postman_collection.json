@@ -1,0 +1,871 @@
+{
+  "info": {
+    "name": "Catalogue Service API",
+    "description": "Full API collection for the Catalogue Service with MySQL, Elasticsearch CDC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    }
+  ],
+  "item": [
+    {
+      "name": "Bulk Import (create everything from one JSON)",
+      "item": [
+        {
+          "name": "Import Catalog (categories, attributes, products)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/catalog/import",
+            "description": "Uses codes/SKUs instead of IDs. Existing records are skipped, so it is safe to re-run. Categories -> attributes -> mappings -> products are processed in that order.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categories\": [\n    {\n      \"code\": \"TVS\",\n      \"name\": \"Televisions\",\n      \"description\": \"All TVs\",\n      \"parentCode\": \"ELECTRONICS\"\n    }\n  ],\n  \"attributes\": [\n    {\n      \"code\": \"SCREEN\",\n      \"name\": \"Screen Size\",\n      \"dataType\": \"NUMBER\",\n      \"unit\": \"inch\"\n    },\n    {\n      \"code\": \"PANEL\",\n      \"name\": \"Panel Type\",\n      \"dataType\": \"STRING\",\n      \"options\": [\n        {\n          \"value\": \"OLED\",\n          \"label\": \"OLED\"\n        },\n        {\n          \"value\": \"LED\",\n          \"label\": \"LED\"\n        }\n      ]\n    }\n  ],\n  \"categoryAttributes\": [\n    {\n      \"categoryCode\": \"TVS\",\n      \"attributeCode\": \"SCREEN\",\n      \"isRequired\": true\n    }\n  ],\n  \"products\": [\n    {\n      \"sku\": \"TV-002\",\n      \"name\": \"Vision 65 OLED\",\n      \"description\": \"65 inch OLED smart TV\",\n      \"categoryCode\": \"TVS\",\n      \"price\": 89999,\n      \"currency\": \"INR\",\n      \"status\": \"ACTIVE\",\n      \"attributes\": {\n        \"SCREEN\": 65,\n        \"PANEL\": \"OLED\"\n      }\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories"
+          }
+        },
+        {
+          "name": "Get Category Tree",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/tree"
+          }
+        },
+        {
+          "name": "Get Category by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/categories/1"
+          }
+        },
+        {
+          "name": "Create Parent Category - Electronics",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"ELECTRONICS\",\n  \"name\": \"Electronics\",\n  \"description\": \"Electronic devices and gadgets\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Child Category - Smartphones",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"SMARTPHONE\",\n  \"name\": \"Smartphones\",\n  \"description\": \"Mobile smartphones\",\n  \"parentId\": 1,\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Parent Category - Plans",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"PLANS\",\n  \"name\": \"Plans\",\n  \"description\": \"Service plans\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Child Category - Data Plans",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/categories",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DATA_PLAN\",\n  \"name\": \"Data Plans\",\n  \"description\": \"Mobile data plans\",\n  \"parentId\": 3,\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/categories/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Electronics & Gadgets\",\n  \"description\": \"Updated description\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/categories/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Get All Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products"
+          }
+        },
+        {
+          "name": "Get Product by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/1"
+          }
+        },
+        {
+          "name": "Get Products by Category",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/products/category/2"
+          }
+        },
+        {
+          "name": "Create Product - Nova X Smartphone",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/products",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 2,\n  \"sku\": \"NOVA-X-001\",\n  \"name\": \"Nova X Smartphone\",\n  \"description\": \"Latest Nova X smartphone with advanced features\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Product - Monthly Data Plan",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/products",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 4,\n  \"sku\": \"DATA-PLAN-30D\",\n  \"name\": \"Monthly Data Plan\",\n  \"description\": \"30-day data plan with 20GB allowance\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Product",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/products/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Nova X Pro Smartphone\",\n  \"description\": \"Updated Nova X Pro with more features\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Product",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/products/1"
+          }
+        },
+        {
+          "name": "Reindex All Products to Elasticsearch",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/products/reindex"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attributes",
+      "item": [
+        {
+          "name": "Get All Attributes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/attributes"
+          }
+        },
+        {
+          "name": "Get Attribute by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/attributes/1"
+          }
+        },
+        {
+          "name": "Create Attribute - RAM",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"RAM\",\n  \"name\": \"RAM\",\n  \"dataType\": \"NUMBER\",\n  \"unit\": \"GB\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Attribute - Storage",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"STORAGE\",\n  \"name\": \"Storage\",\n  \"dataType\": \"NUMBER\",\n  \"unit\": \"GB\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Attribute - Color",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"COLOR\",\n  \"name\": \"Color\",\n  \"dataType\": \"STRING\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Attribute - Data Allowance",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"DATA_ALLOWANCE\",\n  \"name\": \"Data Allowance\",\n  \"dataType\": \"NUMBER\",\n  \"unit\": \"GB\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Attribute - Validity Days",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"VALIDITY_DAYS\",\n  \"name\": \"Validity Days\",\n  \"dataType\": \"NUMBER\",\n  \"unit\": \"days\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Attribute",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/attributes/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"RAM Memory\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Attribute",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/attributes/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Attribute Options",
+      "item": [
+        {
+          "name": "Get Options for Attribute",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/attributes/3/options"
+          }
+        },
+        {
+          "name": "Create Option - Color BLACK",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes/options",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attributeId\": 3,\n  \"value\": \"BLACK\",\n  \"label\": \"Black\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Option - Color BLUE",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes/options",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attributeId\": 3,\n  \"value\": \"BLUE\",\n  \"label\": \"Blue\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Option - Color WHITE",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes/options",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"attributeId\": 3,\n  \"value\": \"WHITE\",\n  \"label\": \"White\",\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Option",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/attributes/options/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Category Attributes",
+      "item": [
+        {
+          "name": "Get Category Attributes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/attributes/category/2"
+          }
+        },
+        {
+          "name": "Assign RAM to Smartphones",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes/category",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 2,\n  \"attributeId\": 1,\n  \"isRequired\": true,\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Storage to Smartphones",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes/category",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 2,\n  \"attributeId\": 2,\n  \"isRequired\": true,\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Color to Smartphones",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes/category",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 2,\n  \"attributeId\": 3,\n  \"isRequired\": false,\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Data Allowance to Data Plans",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes/category",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 4,\n  \"attributeId\": 4,\n  \"isRequired\": true,\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Assign Validity Days to Data Plans",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/attributes/category",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": 4,\n  \"attributeId\": 5,\n  \"isRequired\": true,\n  \"status\": \"ACTIVE\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Remove Category Attribute",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/attributes/category/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product Attributes",
+      "item": [
+        {
+          "name": "Get Product Attributes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/product-attributes/product/1"
+          }
+        },
+        {
+          "name": "Set Nova X - RAM 8 GB",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/product-attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"attributeId\": 1,\n  \"numberValue\": 8\n}"
+            }
+          }
+        },
+        {
+          "name": "Set Nova X - Storage 256 GB",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/product-attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"attributeId\": 2,\n  \"numberValue\": 256\n}"
+            }
+          }
+        },
+        {
+          "name": "Set Nova X - Color BLACK",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/product-attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"attributeId\": 3,\n  \"stringValue\": \"BLACK\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Set Data Plan - Data Allowance 20 GB",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/product-attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 2,\n  \"attributeId\": 4,\n  \"numberValue\": 20\n}"
+            }
+          }
+        },
+        {
+          "name": "Set Data Plan - Validity 30 days",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/product-attributes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 2,\n  \"attributeId\": 5,\n  \"numberValue\": 30\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Product Attribute",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/product-attributes/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Product Prices",
+      "item": [
+        {
+          "name": "Get Product Prices",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/prices/product/1"
+          }
+        },
+        {
+          "name": "Create Price - Nova X 25000 INR",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/prices",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"amount\": 25000.00,\n  \"currency\": \"INR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Create Price - Data Plan 299 INR",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/prices",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 2,\n  \"amount\": 299.00,\n  \"currency\": \"INR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Price",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/prices/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 23999.00,\n  \"currency\": \"INR\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Price",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/prices/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Search (Elasticsearch)",
+      "item": [
+        {
+          "name": "Search All Products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/search"
+          }
+        },
+        {
+          "name": "Search by Query",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/search?q=Nova",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Nova"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search by Category",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/search?category=SMARTPHONE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "category",
+                  "value": "SMARTPHONE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search with Price Range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/search?minPrice=100&maxPrice=30000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "minPrice",
+                  "value": "100"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "30000"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Combined Filters",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/search?q=smartphone&category=SMARTPHONE&minPrice=10000&maxPrice=50000&status=ACTIVE",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "smartphone"
+                },
+                {
+                  "key": "category",
+                  "value": "SMARTPHONE"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "10000"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "50000"
+                },
+                {
+                  "key": "status",
+                  "value": "ACTIVE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search Suggestions (Autocomplete)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/search/suggest?q=Nov",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "suggest"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "Nov"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

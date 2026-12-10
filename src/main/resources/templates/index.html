@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catalogue Service</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Catalogue Service</h1>
+        <nav>
+            <button class="nav-btn active" data-tab="search">Search</button>
+            <button class="nav-btn" data-tab="categories">Categories</button>
+            <button class="nav-btn" data-tab="products">Products</button>
+            <button class="nav-btn" data-tab="attributes">Attributes</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- Search Tab -->
+        <section id="search" class="tab-content active">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search products by name, SKU, category, attributes..."
+                       autocomplete="off">
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                </select>
+                <input type="number" id="minPrice" placeholder="Min Price" step="0.01">
+                <input type="number" id="maxPrice" placeholder="Max Price" step="0.01">
+                <button id="searchBtn" class="btn-primary">Search</button>
+            </div>
+            <div id="suggestions" class="suggestions-dropdown"></div>
+            <div id="searchResults" class="card-grid"></div>
+        </section>
+
+        <!-- Categories Tab -->
+        <section id="categories" class="tab-content">
+            <div class="section-header">
+                <h2>Categories</h2>
+                <button class="btn-primary" onclick="showCategoryForm()">+ Add Category</button>
+            </div>
+            <div id="categoryForm" class="form-panel" style="display:none;">
+                <h3>Create Category</h3>
+                <input type="text" id="catCode" placeholder="Code (e.g. SMARTPHONE)">
+                <input type="text" id="catName" placeholder="Name">
+                <input type="text" id="catDesc" placeholder="Description">
+                <select id="catParent"><option value="">No Parent (Top Level)</option></select>
+                <button class="btn-primary" onclick="createCategory()">Save</button>
+                <button class="btn-secondary" onclick="hideCategoryForm()">Cancel</button>
+            </div>
+            <div id="categoryList" class="table-container"></div>
+        </section>
+
+        <!-- Products Tab -->
+        <section id="products" class="tab-content">
+            <div class="section-header">
+                <h2>Products</h2>
+                <button class="btn-primary" onclick="showProductForm()">+ Add Product</button>
+            </div>
+            <div id="productForm" class="form-panel" style="display:none;">
+                <h3>Create Product</h3>
+                <select id="prodCategory"><option value="">Select Category</option></select>
+                <input type="text" id="prodSku" placeholder="SKU">
+                <input type="text" id="prodName" placeholder="Name">
+                <input type="text" id="prodDesc" placeholder="Description">
+                <button class="btn-primary" onclick="createProduct()">Save</button>
+                <button class="btn-secondary" onclick="hideProductForm()">Cancel</button>
+            </div>
+            <div id="productList" class="table-container"></div>
+        </section>
+
+        <!-- Attributes Tab -->
+        <section id="attributes" class="tab-content">
+            <div class="section-header">
+                <h2>Attribute Definitions</h2>
+                <button class="btn-primary" onclick="showAttrForm()">+ Add Attribute</button>
+            </div>
+            <div id="attrForm" class="form-panel" style="display:none;">
+                <h3>Create Attribute</h3>
+                <input type="text" id="attrCode" placeholder="Code (e.g. RAM)">
+                <input type="text" id="attrName" placeholder="Display Name">
+                <select id="attrDataType">
+                    <option value="STRING">STRING</option>
+                    <option value="NUMBER">NUMBER</option>
+                    <option value="BOOLEAN">BOOLEAN</option>
+                </select>
+                <input type="text" id="attrUnit" placeholder="Unit (optional, e.g. GB)">
+                <button class="btn-primary" onclick="createAttribute()">Save</button>
+                <button class="btn-secondary" onclick="hideAttrForm()">Cancel</button>
+            </div>
+            <div id="attributeList" class="table-container"></div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

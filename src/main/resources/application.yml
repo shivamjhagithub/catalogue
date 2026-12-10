@@ -1,0 +1,49 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: catalogue-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3308/catalogue_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+        format_sql: true
+
+  elasticsearch:
+    uris: http://localhost:9201
+
+# Debezium CDC Configuration
+debezium:
+  connector:
+    name: catalogue-mysql-connector
+    connector.class: io.debezium.connector.mysql.MySqlConnector
+    database.hostname: localhost
+    database.port: 3308
+    database.user: root
+    database.password: root
+    database.server.id: 1
+    database.server.name: catalogue_db
+    database.include.list: catalogue_db
+    table.include.list: catalogue_db.category,catalogue_db.product,catalogue_db.attribute_definition,catalogue_db.category_attribute,catalogue_db.attribute_option,catalogue_db.product_attribute,catalogue_db.product_price
+    topic.prefix: catalogue
+    schema.history.internal: io.debezium.storage.file.history.FileSchemaHistory
+    schema.history.internal.file.filename: /tmp/dbhistory.dat
+    offset.storage: org.apache.kafka.connect.storage.FileOffsetBackingStore
+    offset.storage.file.filename: /tmp/offsets.dat
+    offset.flush.interval.ms: 5000
+
+logging:
+  level:
+    com.catalogue: DEBUG
+    org.hibernate.SQL: DEBUG
